@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login with CAPTCHA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: url('https://t4.ftcdn.net/jpg/07/85/13/37/360_F_785133768_GmunLcAAW9Snm3V2n4Ha4Lqowi30sTyr.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        input {
+            display: block;
+            width: 80%;
+            padding: 10px;
+            margin: 10px auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        canvas {
+            border: 1px solid #000;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: #28a745;
+            color: white;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #218838;
+        }
+        .welcome {
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="login-container">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Enter Username">
+        <input type="password" id="password" placeholder="Enter Password">
+        
+        <canvas id="captcha-canvas" width="200" height="50"></canvas>
+        <br>
+        <input type="text" id="captcha-input" placeholder="Enter CAPTCHA">
+        <button id="refresh-btn" onclick="generateCaptcha()">Refresh CAPTCHA</button>
+        <br>
+        <button onclick="validateCaptcha()">Login</button>
+    </div>
+
+    <div class="welcome" id="welcome-container">
+        <h2>Welcome!</h2>
+        <p>You have successfully logged in.</p>
+    </div>
+
+    <script>
+        let captchaText = "";
+
+        function generateRandomText(length) {
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let text = '';
+            for (let i = 0; i < length; i++) {
+                text += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return text;
+        }
+
+        function generateCaptcha() {
+            const canvas = document.getElementById("captcha-canvas");
+            const ctx = canvas.getContext("2d");
+            captchaText = generateRandomText(6);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#f0f0f0";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.font = "30px Arial";
+            ctx.fillStyle = "#000000";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillText(captchaText, canvas.width / 2, canvas.height / 2);
+
+            for (let i = 0; i < 5; i++) {
+                const x1 = Math.random() * canvas.width;
+                const y1 = Math.random() * canvas.height;
+                const x2 = Math.random() * canvas.width;
+                const y2 = Math.random() * canvas.height;
+                ctx.strokeStyle = `rgba(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, 0.5)`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+        }
+
+        function validateCaptcha() {
+            const userInput = document.getElementById("captcha-input").value.trim();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            if (username === "" || password === "") {
+                alert("Username and password cannot be empty.");
+                return;
+            }
+
+            if (userInput === captchaText) {
+                window.location.href = "https://alert-moccasin-yvhfedyx6y.edgeone.app/"; 
+
+            } else {
+                alert("Incorrect CAPTCHA. Try again.");
+                generateCaptcha();
+            }
+        }
+
+        window.onload = function () {
+            generateCaptcha();
+        };
+    </script>
+</body>
+</html>
